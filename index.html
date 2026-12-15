@@ -4035,6 +4035,10 @@ function buildFx(){
 }
 /* v28 소리가 모이는 곳: 여러 소리가 겹쳐도 깨지지 않게 눌러 줌 */
 let fxOut = null;
+/* 정답 화면의 정답음·오답음 전용 출력: 화면별 인터랙션 소리 배율(IX_VOL)을 거치지 않아 모든 공간에서 같은 크기로 들림 */
+let fxRawOut = null;
+function fxBusRaw(){ if(fxRawOut) return fxRawOut; const a = audio(), c = a.createDynamicsCompressor(); c.threshold.value = -14; c.knee.value = 8; c.ratio.value = 14; c.attack.value = .002; c.release.value = .12;
+  const g = a.createGain(); g.gain.value = .8; RAWOUT = true; try{ c.connect(g).connect(a.destination); } finally{ RAWOUT = false; } return fxRawOut = c; }
 function fxBus(){ if(fxOut) return fxOut; const a = audio(), c = a.createDynamicsCompressor(); c.threshold.value = -14; c.knee.value = 8; c.ratio.value = 14; c.attack.value = .002; c.release.value = .12;
   const g = a.createGain(); g.gain.value = .8; c.connect(g).connect(a.destination); return fxOut = c; }
 /* 공장처럼 넓은 실내의 울림 (울림은 기기의 소리 규격과 같아야 해서 처음 쓸 때 만듦) */
@@ -5579,7 +5583,7 @@ let progShown = { sp:"", n:0 };
   onEnter = function(sc){ _oe(sc);
     const id = sc.id, sp = sc.dataset.sp, n = +sc.dataset.n || 0;
     if(/_a\d$/.test(id)){ const res = sc.querySelector(".res"); res.classList.remove("stamp"); clearTimeout(res._t);
-      res._t = setTimeout(()=>{ if(!sc.classList.contains("on")) return; res.classList.add("stamp"); fx(res.classList.contains("ok") ? "ok" : "no", { gain:.8 });
+      res._t = setTimeout(()=>{ if(!sc.classList.contains("on")) return; res.classList.add("stamp"); { const okR = res.classList.contains("ok"); fx(okR ? "ok" : "no", { gain: okR ? .8 : 4.8, dest:[fxBusRaw()] }); }
         setTimeout(()=>{ if(sc.classList.contains("on")) click("down", { rate:.62, gain:1.1 }); }, 210); }, 820); }   // 12-13: 도장이 닿는 순간 낮은 '쿵'
     if(/_q\d$/.test(id)){ const grew = sp !== progShown.sp ? n >= 1 : n > progShown.n;
       if(grew){ const dot = $("prog").querySelectorAll(".dots i")[n-1];
