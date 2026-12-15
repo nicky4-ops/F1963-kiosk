@@ -2666,7 +2666,7 @@ body.boot #header,body.boot #header *,body.boot #footer,body.boot #footer *,body
  function one(i){var d=i.getAttribute('data-lsrc');if(!i.getAttribute('src')&&d)i.setAttribute('src',d);i.removeAttribute('data-lsrc');}
  function load(root){root.querySelectorAll('img[data-lsrc]').forEach(one);}
  window.__f1963LazyLoad=load;
- var obs=new MutationObserver(function(ms){ms.forEach(function(m){var c=m.target.classList;if(c&&(c.contains('on')||c.contains('entering')))load(m.target);});});
+ var SCS=[].slice.call(document.querySelectorAll('section.screen'));function ahead(sc){var k=SCS.indexOf(sc);for(var j=1;j<=2;j++){var n=SCS[k+j];if(n)load(n);}}var obs=new MutationObserver(function(ms){ms.forEach(function(m){var c=m.target.classList;if(c&&(c.contains('on')||c.contains('entering'))){load(m.target);ahead(m.target);}});});
  document.querySelectorAll('section.screen').forEach(function(sc){obs.observe(sc,{attributes:true,attributeFilter:['class']});if(sc.classList.contains('on'))load(sc);});
  if(ios) return;
  function pump(){var q=[].slice.call(document.querySelectorAll('img[data-lsrc]'));var busy=0,MAX=4;
