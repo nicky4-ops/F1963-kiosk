@@ -5694,8 +5694,8 @@ const GMAP = (function(){
   const mark = id=>hits.forEach(h=>{ h.classList.toggle("gsel", !!id && h.dataset.g === id); h.classList.toggle("gdim", !!id && h.dataset.g !== id); });
   const setZoom = (s, tx, ty)=>{ zoom.style.transform = s === 1 && !tx && !ty ? "" : `translate(${tx}px,${ty}px) scale(${s})`; };
   hits.forEach(h=>{ let d = null;
-    h.addEventListener("pointerdown", e=>{ d = [e.clientX, e.clientY]; click("down"); });
-    h.addEventListener("pointerup", e=>{ if(!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12) return; d = null; click("up"); VER[GV()].open(h.dataset.g); }); });
+    h.addEventListener("pointerdown", e=>{ d = [e.clientX, e.clientY]; });
+    h.addEventListener("pointerup", e=>{ if(!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12) return; d = null; click("tick"); VER[GV()].open(h.dataset.g); }); });
   return { sc, ly, mark, setZoom, center, setSpot, mfgSrc:()=>mfg.querySelector("img").src };
 })();
 const img = k=>GPH[k];
@@ -5903,9 +5903,9 @@ const V3 = (function(){
     [...det.querySelectorAll(".bd > *")].forEach((el, i)=>el.animate([{opacity:0, transform:"translateY(10px)"},{opacity:1, transform:"none"}], {duration:420, delay:120 + i*45, easing:"cubic-bezier(.22,1,.36,1)", fill:"backwards"}));
     setTimeout(()=>{ if(cur === id) drawWire(id); }, 380);   // 이름이 오른쪽으로 밀린 뒤(막대 0.35초) 선 시작점을 잼
   }
-  list.querySelectorAll(".it").forEach(i=>{ i.addEventListener("pointerdown", ()=>click("down")); i.addEventListener("click", ()=>open(i.dataset.k)); });   // 지도 건물을 누를 때와 같은 소리·같은 순간
+  list.querySelectorAll(".it").forEach(i=>i.addEventListener("click", ()=>{ click("tick"); open(i.dataset.k); }));
   function closeSel(){ gmcLab.classList.remove("off"); GMAP.sc.querySelectorAll(".v3labs span").forEach(e=>e.classList.remove("off")); cur = null; list.classList.remove("any"); list.querySelectorAll(".it").forEach(i=>i.classList.remove("on")); det.classList.remove("on"); pin.classList.remove("on"); wire.classList.remove("on"); }
-  list.querySelectorAll(".gh").forEach(h=>h.addEventListener("pointerdown", ()=>click("down"))); list.querySelectorAll(".gh").forEach(h=>h.addEventListener("click", ()=>{ const g = h.parentNode.dataset.g; grp = grp === g ? null : g; closeSel(); paintGroup(); }));   // 분류 보기: 고른 공간을 닫고 그 분류 공간 전체를 지도에 밝힘
+  list.querySelectorAll(".gh").forEach(h=>h.addEventListener("click", ()=>{ click("tick"); const g = h.parentNode.dataset.g; grp = grp === g ? null : g; closeSel(); paintGroup(); }));   // 분류 보기: 고른 공간을 닫고 그 분류 공간 전체를 지도에 밝힘
   /* 지도 쓸기: 손가락을 따라오는 사진 창 (Hover Image Reveal) */
   const pimg = peek.querySelector("img"), pnone = peek.querySelector(".none"), pnm = peek.querySelector(".nm");
   let sc0 = null, pk = null, raf = 0; const P = {x:0,y:0,vx:0,vy:0,tx:0,ty:0};
