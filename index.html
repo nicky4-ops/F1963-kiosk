@@ -2659,14 +2659,20 @@ body.boot #header,body.boot #header *,body.boot #footer,body.boot #footer *,body
 </div>
 
 <script>
-/* iPhone·iPad Safari: 화면이 열릴 때 그 화면의 이미지만 불러와 메모리 초과(페이지 다시 로드)를 막음. 데스크톱은 바로 전부 불러옴. */
+/* 이미지 불러오기 순서: 첫 화면 이미지만 먼저 받아 바로 뜨게 하고(사파리 첫 화면 지연 해소), 화면이 열릴 때 그 화면 이미지를 바로 불러옴.
+   컴퓨터: 첫 화면이 뜬 뒤 나머지 이미지를 뒤에서 조금씩 미리 받아 둠. iPhone·iPad: 메모리 초과(페이지 다시 로드)를 막으려고 열리는 화면만 불러옴. */
 (function(){
  var ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- function load(root){root.querySelectorAll('img[data-lsrc]').forEach(function(i){var d=i.getAttribute('data-lsrc');if(!i.getAttribute('src')&&d)i.setAttribute('src',d);i.removeAttribute('data-lsrc');});}
+ function one(i){var d=i.getAttribute('data-lsrc');if(!i.getAttribute('src')&&d)i.setAttribute('src',d);i.removeAttribute('data-lsrc');}
+ function load(root){root.querySelectorAll('img[data-lsrc]').forEach(one);}
  window.__f1963LazyLoad=load;
- if(!ios){load(document);return;}
  var obs=new MutationObserver(function(ms){ms.forEach(function(m){var c=m.target.classList;if(c&&(c.contains('on')||c.contains('entering')))load(m.target);});});
  document.querySelectorAll('section.screen').forEach(function(sc){obs.observe(sc,{attributes:true,attributeFilter:['class']});if(sc.classList.contains('on'))load(sc);});
+ if(ios) return;
+ function pump(){var q=[].slice.call(document.querySelectorAll('img[data-lsrc]'));var busy=0,MAX=4;
+   (function next(){while(busy<MAX&&q.length){var i=q.shift();if(!i.hasAttribute('data-lsrc'))continue;busy++;var f=false,done=function(){if(f)return;f=true;busy--;setTimeout(next,0);};i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true});one(i);if(i.complete)done();}})();}
+ function start(){setTimeout(pump,400);}
+ if(document.readyState==='complete')start();else addEventListener('load',start);
 })();
 </script>
 <script src="assets/sel_snd.js"></script>
@@ -5897,9 +5903,9 @@ const V3 = (function(){
     [...det.querySelectorAll(".bd > *")].forEach((el, i)=>el.animate([{opacity:0, transform:"translateY(10px)"},{opacity:1, transform:"none"}], {duration:420, delay:120 + i*45, easing:"cubic-bezier(.22,1,.36,1)", fill:"backwards"}));
     setTimeout(()=>{ if(cur === id) drawWire(id); }, 380);   // 이름이 오른쪽으로 밀린 뒤(막대 0.35초) 선 시작점을 잼
   }
-  list.querySelectorAll(".it").forEach(i=>i.addEventListener("click", ()=>{ click("tick"); open(i.dataset.k); }));
+  list.querySelectorAll(".it").forEach(i=>{ i.addEventListener("pointerdown", ()=>click("down")); i.addEventListener("click", ()=>open(i.dataset.k)); });   // 지도 건물을 누를 때와 같은 소리·같은 순간
   function closeSel(){ gmcLab.classList.remove("off"); GMAP.sc.querySelectorAll(".v3labs span").forEach(e=>e.classList.remove("off")); cur = null; list.classList.remove("any"); list.querySelectorAll(".it").forEach(i=>i.classList.remove("on")); det.classList.remove("on"); pin.classList.remove("on"); wire.classList.remove("on"); }
-  list.querySelectorAll(".gh").forEach(h=>h.addEventListener("click", ()=>{ click("tick"); const g = h.parentNode.dataset.g; grp = grp === g ? null : g; closeSel(); paintGroup(); }));   // 분류 보기: 고른 공간을 닫고 그 분류 공간 전체를 지도에 밝힘
+  list.querySelectorAll(".gh").forEach(h=>h.addEventListener("pointerdown", ()=>click("down"))); list.querySelectorAll(".gh").forEach(h=>h.addEventListener("click", ()=>{ const g = h.parentNode.dataset.g; grp = grp === g ? null : g; closeSel(); paintGroup(); }));   // 분류 보기: 고른 공간을 닫고 그 분류 공간 전체를 지도에 밝힘
   /* 지도 쓸기: 손가락을 따라오는 사진 창 (Hover Image Reveal) */
   const pimg = peek.querySelector("img"), pnone = peek.querySelector(".none"), pnm = peek.querySelector(".nm");
   let sc0 = null, pk = null, raf = 0; const P = {x:0,y:0,vx:0,vy:0,tx:0,ty:0};
